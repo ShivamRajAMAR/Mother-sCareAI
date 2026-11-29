@@ -23,6 +23,10 @@ Open [http://localhost:5173](http://localhost:5173). The API runs at `http://loc
 
 Use the **Student view / Parent view** switch in the top-right to try both sides. In the parent view, edit the plan and the personal note; return to the student view to ask for the plan or confirm a dose. Without WhatsApp credentials, notifications are clearly marked as demo alerts in the parent dashboard.
 
+## Deploying to Vercel
+
+The `api/[...path].ts` function serves the Express API alongside the Vite frontend. Use a Node.js 22.13+ runtime and configure a unique `DATA_ENCRYPTION_KEY` in the Vercel project's environment variables before using the deployment. The serverless demo database is stored under `/tmp`, which is temporary and may be reset between function instances or deployments. Do not use this deployment for real personal or medical data; use a durable database and production-grade authorization before any real use.
+
 ## Environment
 
 Copy `.env.example` to `.env`. Never commit `.env` or use the development encryption key for personal data.

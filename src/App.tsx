@@ -86,6 +86,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
     headers: { 'Content-Type': 'application/json', ...init?.headers },
   })
+  if (!response.headers.get('content-type')?.includes('application/json')) {
+    throw new Error(`The care API returned an unexpected response (HTTP ${response.status}). Check the Vercel API deployment.`)
+  }
   const result = await response.json() as T & { error?: string }
   if (!response.ok) throw new Error(result.error || `Request failed (${response.status}).`)
   return result

@@ -3,6 +3,7 @@ import { createHash, createCipheriv, createDecipheriv, randomBytes, randomUUID }
 import { mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { fileURLToPath } from 'node:url'
 import cors from 'cors'
 import express, { type Request, type Response, type NextFunction } from 'express'
 
@@ -17,7 +18,8 @@ if (isProduction && (!encryptionSecret || encryptionSecret === 'replace-with-a-l
   throw new Error('Set a unique DATA_ENCRYPTION_KEY before starting in production.')
 }
 const encryptionKey = createHash('sha256').update(encryptionSecret || 'motherscare-local-demo-key-change-before-use').digest()
-const dbPath = resolve(process.env.DATABASE_PATH || './data/motherscare.sqlite')
+const defaultDatabasePath = process.env.VERCEL === '1' ? '/tmp/motherscare.sqlite' : './data/motherscare.sqlite'
+const dbPath = resolve(process.env.DATABASE_PATH || defaultDatabasePath)
 mkdirSync(dirname(dbPath), { recursive: true })
 const db = new DatabaseSync(dbPath)
 db.exec(`
@@ -413,9 +415,13 @@ app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
   res.status(502).json({ error: message })
 })
 
-const port = Number(process.env.PORT || 8787)
-app.listen(port, () => {
-  console.log(`MothersCare API listening on http://localhost:${port}`)
-  const reminderInterval = setInterval(() => { void checkMissedDose().catch((error: unknown) => console.error(error)) }, 60_000)
-  reminderInterval.unref()
-})
+export default app
+
+if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1])) {
+  const port = Number(process.env.PORT || 8787)
+  app.listen(port, () => {
+    console.log(`MothersCare API listening on http://localhost:${port}`)
+    const reminderInterval = setInterval(() => { void checkMissedDose().catch((error: unknown) => console.error(error)) }, 60_000)
+    reminderInterval.unref()
+  })
+}
