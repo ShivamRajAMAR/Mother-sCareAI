@@ -25,7 +25,7 @@ Use the **Student view / Parent view** switch in the top-right to try both sides
 
 ## Deploying to Vercel
 
-The `api/[...path].ts` function serves the Express API alongside the Vite frontend. Use a Node.js 22.13+ runtime and configure a unique `DATA_ENCRYPTION_KEY` in the Vercel project's environment variables before using the deployment. The serverless demo database is stored under `/tmp`, which is temporary and may be reset between function instances or deployments. Do not use this deployment for real personal or medical data; use a durable database and production-grade authorization before any real use.
+The `api/index.ts` function serves the Express API alongside the Vite frontend, and `vercel.json` routes `/api/*` requests to it. Use a Node.js 22.13+ runtime and configure a unique `DATA_ENCRYPTION_KEY` in the Vercel project's environment variables before using the deployment. The serverless demo database is stored under `/tmp`, which is temporary and may be reset between function instances or deployments. Do not use this deployment for real personal or medical data; use a durable database and production-grade authorization before any real use.
 
 ## Environment
 
